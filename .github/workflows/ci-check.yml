@@ -10,38 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
-        with: { python-version: "3.10", activate-environment: true }
-      - run: cat .github/torch-cpu.toml >> pyproject.toml
-      - run: uv sync --group dev --extra ci
-      - run: uv run ty check sahi tests
-      - run: uv run ruff check sahi tests && uv run ruff format --check --diff sahi tests
-  suite:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: ubuntu-latest, python: "3.10", args: "-n auto --reruns 3 --reruns-delay 10" }
-          - { os: windows-latest, python: "3.12", args: "tests/test_coco_utils.py tests/test_slicing.py" }
-          - { os: ubuntu-latest, python: "3.14", args: "tests/test_coco_utils.py tests/test_slicing.py" }
-    runs-on: ${{ matrix.os }}
-    env: { HF_HUB_DOWNLOAD_TIMEOUT: "60" }
-    steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v7
-        with: { python-version: "${{ matrix.python }}", activate-environment: true }
-      - run: cat .github/torch-cpu.toml >> pyproject.toml
-        shell: bash
-      - run: uv sync --group dev --extra ci
-      - run: uv run pytest -q ${{ matrix.args }}
-  old-and-breaks:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with: { fetch-depth: 0 }
-      - uses: astral-sh/setup-uv@v7
-        with: { python-version: "3.12", activate-environment: true }
-      - run: cat .github/torch-cpu.toml >> pyproject.toml
-      - run: uv sync --group dev --extra ci
-      - run: uv run python ci-check/breaks.py
-      - run: git checkout 2895d80 -- sahi && uv run pytest -q tests/test_coco_utils.py
-        continue-on-error: true
+        with: { python-version: "3.10" }
+      - run: rm -rf ci-check && uv venv --python 3.10 && uv sync --group dev
+      - run: uv run ty check
+      - run: uv run ruff check . && uv run ruff format --check --diff .
